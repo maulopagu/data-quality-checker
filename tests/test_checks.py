@@ -68,3 +68,23 @@ def test_invalid_date():
 def test_negative_amount():
     df = frame(amount=["-0.01", "0.00", "5", "-20", "abc", ""])
     assert negative_amount(df) == (6, 2)
+
+
+def test_finds_exactly_the_planted_errors(loaded, expected_failures):
+    checks = {
+        "missing_values": missing_values,
+        "duplicate_ids": duplicate_ids,
+        "invalid_type": invalid_type,
+        "invalid_date": invalid_date,
+        "negative_amount": negative_amount,
+    }
+    found = {}
+    for (source, date), (raw, _) in loaded.items():
+        for name, check in checks.items():
+            args = (raw, date) if name == "invalid_date" else (raw,)
+            failed = check(*args).rows_failed
+            if failed:
+                found[source, date, name] = failed
+    expected = {k: v for k, v in expected_failures.items() if k[2] in checks}
+    assert len(expected) == 20
+    assert found == expected

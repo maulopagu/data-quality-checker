@@ -1,17 +1,16 @@
 import pandas as pd
-import pytest
 
-from generate_data import DAYS, HISTORY_DAYS, SOURCES, START_DATE, generate
-
-
-@pytest.fixture(scope="module")
-def generated(tmp_path_factory):
-    out_dir = tmp_path_factory.mktemp("data")
-    return out_dir, generate(out_dir)
-
-
-def read(path):
-    return pd.read_csv(path, dtype=str, keep_default_na=False)
+from dq.load import read_file
+from generate_data import (
+    DAYS,
+    HISTORY_DAYS,
+    RAW_ERRORS,
+    RAW_FILES_PER_ERROR,
+    RECONCILE_FILES_PER_ERROR,
+    SOURCES,
+    START_DATE,
+    generate,
+)
 
 
 def snapshot(folder):
@@ -22,7 +21,8 @@ def snapshot(folder):
     }
 
 
-def planted_files(manifest, check_name):
+def planted(manifest, check_name):
+    """{(source, date): rows} for one kind of planted error."""
     return {
         (e["source"], e["date"]): e["rows"]
         for e in manifest["errors"]
@@ -67,34 +67,54 @@ def test_rerun_removes_old_files(tmp_path):
     assert not stale.exists()
 
 
+def test_each_file_has_at_most_one_kind_of_planting(generated):
+    _, manifest = generated
+    kinds = {}
+    for e in manifest["errors"]:
+        kinds.setdefault((e["source"], e["date"]), set()).add(e["check_name"])
+    dropped = {"row_count_match", "amount_total_match"}
+    assert all(len(k) == 1 or k == dropped for k in kinds.values())
+    anomaly_days = {(a["source"], a["date"]) for a in manifest["anomalies"]}
+    assert not anomaly_days & kinds.keys()
+
+
 def test_row_errors_match_manifest_exactly(generated):
     out_dir, manifest = generated
-    found = {}
+    found = {name: {} for name in RAW_ERRORS}
     for path in (out_dir / "raw").glob("*/*.csv"):
-        for name, rows in found_rows(read(path), path.stem).items():
+        for name, rows in found_rows(read_file(path), path.stem).items():
             if rows:
-                found.setdefault(name, {})[path.parent.name, path.stem] = rows
+                found[name][path.parent.name, path.stem] = rows
 
-    for name in found_rows(read(path), path.stem):
-        assert found[name] == planted_files(manifest, name), name
+    for name in RAW_ERRORS:
+        assert len(found[name]) == RAW_FILES_PER_ERROR, name
+        assert found[name] == planted(manifest, name), name
 
 
-def test_reconciliation_errors_match_manifest_exactly(generated):
+def test_processed_differs_from_raw_only_where_planted(generated):
     out_dir, manifest = generated
-    count_diffs, total_diffs = set(), set()
+    dropped = planted(manifest, "row_count_match")
+    changed = {
+        key: rows
+        for key, rows in planted(manifest, "amount_total_match").items()
+        if key not in dropped
+    }
+    assert len(dropped) == len(changed) == RECONCILE_FILES_PER_ERROR
+
     for path in (out_dir / "raw").glob("*/*.csv"):
         key = path.parent.name, path.stem
-        raw = read(path)
-        processed = read(out_dir / "processed" / key[0] / path.name)
-        if len(raw) != len(processed):
-            count_diffs.add(key)
-        raw_total = pd.to_numeric(raw["amount"], errors="coerce").sum()
-        processed_total = pd.to_numeric(processed["amount"], errors="coerce").sum()
-        if abs(raw_total - processed_total) > 0.01:
-            total_diffs.add(key)
-
-    assert count_diffs == set(planted_files(manifest, "row_count_match"))
-    assert total_diffs == set(planted_files(manifest, "amount_total_match"))
+        raw = read_file(path)
+        processed = read_file(out_dir / "processed" / key[0] / path.name)
+        if key in dropped:
+            kept = raw.drop(index=dropped[key]).reset_index(drop=True)
+            assert kept.equals(processed), key
+        elif key in changed:
+            differs = list(raw.index[raw["amount"] != processed["amount"]])
+            assert differs == changed[key], key
+            others = raw.drop(columns="amount")
+            assert others.equals(processed.drop(columns="amount")), key
+        else:
+            assert raw.equals(processed), key
 
 
 def test_planted_anomalies_stand_out(generated):
@@ -107,7 +127,7 @@ def test_planted_anomalies_stand_out(generated):
         totals = pd.Series(
             [
                 pd.to_numeric(
-                    read(out_dir / "raw" / anomaly["source"] / f"{d}.csv")["amount"],
+                    read_file(out_dir / "raw" / anomaly["source"] / f"{d}.csv")["amount"],
                     errors="coerce",
                 ).sum()
                 for d in dates[day - HISTORY_DAYS : day + 1]
