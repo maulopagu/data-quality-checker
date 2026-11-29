@@ -123,6 +123,8 @@ It also writes `data/planted_errors.json`, listing every planted error. The test
 pytest
 ```
 
+![pytest results: 62 tests passed](docs/pytest-results.svg)
+
 The tests cover each check with small hand-made examples, a hand-calculated anomaly, the SQL queries, and the command's options. End-to-end tests run the full command and confirm that every planted error is found on exactly the planted rows, with no false failures, and that both CSVs follow the column layout above.
 
 ## Project layout

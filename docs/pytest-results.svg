@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="703" height="348" viewBox="0 0 703 348" role="img" aria-label="pytest results: 62 tests passed">
+<rect width="703" height="348" rx="8" fill="#1e1e1e"/>
+<rect width="703" height="34" rx="8" fill="#2d2d2d"/>
+<rect y="26" width="703" height="8" fill="#2d2d2d"/>
+<circle cx="20" cy="17" r="6" fill="#ff5f56"/>
+<circle cx="40" cy="17" r="6" fill="#ffbd2e"/>
+<circle cx="60" cy="17" r="6" fill="#27c93f"/>
+<g font-family="Consolas, Menlo, monospace" font-size="14" xml:space="preserve">
+<text x="20" y="58" fill="#6cb6ff">&gt; pytest --no-header</text>
+<text x="20" y="78" fill="#f0c674">============================= test session starts =============================</text>
+<text x="20" y="98" fill="#e5e5e5">collected 62 items</text>
+<text x="20" y="118" fill="#e5e5e5"></text>
+<text x="20" y="138" fill="#e5e5e5">tests\test_anomalies.py ...........                                      [ 17%]</text>
+<text x="20" y="158" fill="#e5e5e5">tests\test_checks.py ...........                                         [ 35%]</text>
+<text x="20" y="178" fill="#e5e5e5">tests\test_cli.py .........                                              [ 50%]</text>
+<text x="20" y="198" fill="#e5e5e5">tests\test_end_to_end.py .....                                           [ 58%]</text>
+<text x="20" y="218" fill="#e5e5e5">tests\test_generator.py .......                                          [ 69%]</text>
+<text x="20" y="238" fill="#e5e5e5">tests\test_reconcile.py .............                                    [ 90%]</text>
+<text x="20" y="258" fill="#e5e5e5">tests\test_smoke.py .                                                    [ 91%]</text>
+<text x="20" y="278" fill="#e5e5e5">tests\test_sql.py .....                                                  [100%]</text>
+<text x="20" y="298" fill="#e5e5e5"></text>
+<text x="20" y="318" fill="#7ee787">============================= 62 passed in 22.67s =============================</text>
+</g>
+</svg>
