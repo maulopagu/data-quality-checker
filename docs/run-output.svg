@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="762" height="568" viewBox="0 0 762 568" role="img" aria-label="Terminal output of a full run">
+<rect width="762" height="568" rx="8" fill="#1e1e1e"/>
+<rect width="762" height="34" rx="8" fill="#2d2d2d"/>
+<rect y="26" width="762" height="8" fill="#2d2d2d"/>
+<circle cx="20" cy="17" r="6" fill="#ff5f56"/>
+<circle cx="40" cy="17" r="6" fill="#ffbd2e"/>
+<circle cx="60" cy="17" r="6" fill="#27c93f"/>
+<g font-family="Consolas, Menlo, monospace" font-size="14" xml:space="preserve">
+<text x="20" y="58" fill="#6cb6ff">&gt; python -m dq.cli --generate</text>
+<text x="20" y="78" fill="#e5e5e5">Generated sample data in data</text>
+<text x="20" y="98" fill="#e5e5e5">Run 20261129-152400: checked 180 files (3 sources x 60 days, 2026-01-01 to 2026-03-01)</text>
+<text x="20" y="118" fill="#e5e5e5"></text>
+<text x="20" y="138" fill="#f0c674">Check                Severity  Failed files  Failed rows</text>
+<text x="20" y="158" fill="#e5e5e5">missing_values       warning              4           12</text>
+<text x="20" y="178" fill="#e5e5e5">duplicate_ids        critical             4           12</text>
+<text x="20" y="198" fill="#e5e5e5">invalid_type         critical             4           12</text>
+<text x="20" y="218" fill="#e5e5e5">invalid_date         critical             4           12</text>
+<text x="20" y="238" fill="#e5e5e5">negative_amount      critical             4           12</text>
+<text x="20" y="258" fill="#e5e5e5">row_count_match      critical             3            9</text>
+<text x="20" y="278" fill="#e5e5e5">amount_total_match   critical             6           18</text>
+<text x="20" y="298" fill="#e5e5e5"></text>
+<text x="20" y="318" fill="#f0c674">Anomalies flagged: 8</text>
+<text x="20" y="338" fill="#e5e5e5">  2026-01-19  partner  total    7677.00  z = +3.63</text>
+<text x="20" y="358" fill="#e5e5e5">  2026-01-22  store    total    4991.00  z = -3.23</text>
+<text x="20" y="378" fill="#e5e5e5">  2026-02-05  web      total   11414.00  z = +11.60</text>
+<text x="20" y="398" fill="#e5e5e5">  2026-02-07  store    total   12004.00  z = +10.22</text>
+<text x="20" y="418" fill="#e5e5e5">  2026-02-08  partner  total    1638.30  z = -7.20</text>
+<text x="20" y="438" fill="#e5e5e5">  2026-02-20  web      total    1792.80  z = -6.61</text>
+<text x="20" y="458" fill="#e5e5e5">  2026-02-24  partner  total   12002.00  z = +9.50</text>
+<text x="20" y="478" fill="#e5e5e5">  2026-03-01  store    total    1989.00  z = -10.05</text>
+<text x="20" y="498" fill="#7ee787">SQL cross-check: matches pandas</text>
+<text x="20" y="518" fill="#e5e5e5"></text>
+<text x="20" y="538" fill="#e5e5e5">Wrote output\results.csv (1260 rows) and output\anomalies.csv (8 rows)</text>
+</g>
+</svg>
